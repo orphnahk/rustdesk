@@ -43,6 +43,18 @@ class RdPlatformChannel {
     }
   }
 
+  /// Draw Mica Alt behind this window. False where Windows does not have it.
+  Future<bool> setMicaAlt({required bool dark}) async {
+    if (!isWindows) return false;
+    try {
+      return await _windowChannel.invokeMethod<bool>("setMicaAlt", dark) ??
+          false;
+    } catch (e) {
+      debugPrint("Failed to set Mica Alt: $e");
+      return false;
+    }
+  }
+
   /// Bump the position of the mouse cursor, if applicable
   Future<bool> bumpMouse({required int dx, required int dy}) async {
     // No debug output; this call is too chatty.

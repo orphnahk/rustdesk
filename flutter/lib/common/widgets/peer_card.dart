@@ -2,6 +2,7 @@ import 'package:bot_toast/bot_toast.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_hbb/common/classic_theme.dart';
 import 'package:flutter_hbb/common/widgets/dialog.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/models/peer_tab_model.dart';
@@ -48,7 +49,8 @@ class _PeerCard extends StatefulWidget {
 class _PeerCardState extends State<_PeerCard>
     with AutomaticKeepAliveClientMixin {
   var _menuPos = RelativeRect.fill;
-  final double _cardRadius = 16;
+  double get _cardRadius =>
+      ClassicTheme.enabled ? ClassicTheme.cardRadius : 16;
   final double _tileRadius = 5;
   final double _borderWidth = 2;
 
@@ -125,7 +127,9 @@ class _PeerCardState extends State<_PeerCard>
       },
       child: gestureDetector(
           child: Obx(() => peerCardUiType.value == PeerUiType.grid
-              ? _buildPeerCard(context, peer, deco)
+              ? (ClassicTheme.enabled
+                  ? _buildClassicPeerCard(context, peer, deco)
+                  : _buildPeerCard(context, peer, deco))
               : _buildPeerTile(context, peer, deco))),
     );
   }
@@ -281,6 +285,94 @@ class _PeerCardState extends State<_PeerCard>
     );
   }
 
+  Widget _buildClassicPeerCard(
+      BuildContext context, Peer peer, Rx<BoxDecoration?> deco) {
+    hideUsernameOnCard ??=
+        bind.mainGetBuildinOption(key: kHideUsernameOnCard) == 'Y';
+    final p = ClassicPalette.of(context);
+    final id = formatID(peer.id);
+    final host = hideUsernameOnCard == true
+        ? peer.hostname
+        : [peer.username, peer.hostname].where((e) => e.isNotEmpty).join('@');
+    final title = [peer.alias, host, id].firstWhere((e) => e.isNotEmpty);
+    final tagColors = _frontN(peer.tags, 25)
+        .map((e) => gFFI.abModel.getCurrentAbTagColor(e))
+        .toList();
+    return Tooltip(
+      message: [
+        if (host.isNotEmpty) host,
+        if (_showNote(peer)) peer.note,
+        if (peer.tags.isNotEmpty)
+          '${translate('Tags')}: ${peer.tags.join(', ')}',
+      ].join('\n'),
+      waitDuration: const Duration(seconds: 1),
+      child: Obx(
+        () => Container(
+          foregroundDecoration: deco.value,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: p.card,
+            borderRadius: BorderRadius.circular(_cardRadius),
+          ),
+          child: Column(
+            children: [
+              Expanded(
+                child: Stack(children: [
+                  Container(
+                    color: p.preview,
+                    alignment: Alignment.center,
+                    child: getPlatformImage(peer.platform, size: 40),
+                  ),
+                  if (_shouldBuildPasswordIcon(peer))
+                    Positioned(
+                      top: 8,
+                      left: 8,
+                      child: Icon(Icons.key, size: 13, color: p.textSecondary),
+                    ),
+                  if (tagColors.isNotEmpty)
+                    Positioned(
+                      top: 6,
+                      right: 10,
+                      child: CustomPaint(
+                          painter: TagPainter(radius: 3, colors: tagColors)),
+                    ),
+                ]),
+              ),
+              Row(children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        CircleAvatar(
+                            radius: 4,
+                            backgroundColor:
+                                peer.online ? p.online : p.textTertiary),
+                        const SizedBox(width: 7),
+                        Expanded(
+                          child: Text(title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 13, color: p.text)),
+                        ),
+                      ]),
+                      Text(id,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              TextStyle(fontSize: 12, color: p.textSecondary)),
+                    ],
+                  ),
+                ),
+                checkBoxOrActionMoreLandscape(peer, isTile: false),
+              ]).paddingOnly(left: 10, right: 6, top: 6, bottom: 6),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildPeerCard(
       BuildContext context, Peer peer, Rx<BoxDecoration?> deco) {
     hideUsernameOnCard ??=
@@ -431,7 +523,7 @@ class _PeerCardState extends State<_PeerCard>
         child: selected
             ? Icon(
                 Icons.check_box,
-                color: MyTheme.accent,
+                color: ClassicTheme.accent,
               )
             : Icon(Icons.check_box_outline_blank),
       );
@@ -466,7 +558,7 @@ class _PeerCardState extends State<_PeerCard>
       final icon = selected
           ? Icon(
               Icons.check_box,
-              color: MyTheme.accent,
+              color: ClassicTheme.accent,
             )
           : Icon(Icons.check_box_outline_blank);
       final checkbox = isWebDesktop
@@ -482,7 +574,7 @@ class _PeerCardState extends State<_PeerCard>
       if (last) {
         return Container(
           decoration: BoxDecoration(
-              border: Border.all(color: MyTheme.accent, width: 1)),
+              border: Border.all(color: ClassicTheme.accent, width: 1)),
           child: checkbox,
         ).marginOnly(right: right);
       } else {

@@ -7,6 +7,8 @@ import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' hide TabBarTheme;
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/common/classic_icons.dart';
+import 'package:flutter_hbb/common/classic_theme.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/pages/remote_page.dart';
 import 'package:flutter_hbb/desktop/pages/view_camera_page.dart';
@@ -651,7 +653,13 @@ class _DesktopTabState extends State<DesktopTab>
                       child: Row(children: [
                         Offstage(
                           offstage: !showLogo,
-                          child: loadIcon(16),
+                          child: ClassicTheme.enabled && !bind.isCustomClient()
+                              ? ShaderMask(
+                                  blendMode: BlendMode.srcIn,
+                                  shaderCallback:
+                                      ClassicTheme.logoGradient.createShader,
+                                  child: loadIcon(16))
+                              : loadIcon(16),
                         ),
                         Offstage(
                             offstage: !showTitle,
@@ -1094,7 +1102,8 @@ class _TabState extends State<_Tab> with RestorationMixin {
     final icon = Offstage(
         offstage: !showIcon,
         child: Icon(
-          isSelected ? widget.selectedIcon : widget.unselectedIcon,
+          ClassicIcons.of(
+              isSelected ? widget.selectedIcon : widget.unselectedIcon),
           size: _kIconSize,
           color: isSelected
               ? MyTheme.tabbar(context).selectedTabIconColor

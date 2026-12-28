@@ -280,7 +280,11 @@ class _ViewCameraPageState extends State<ViewCameraPage>
         children: [
           Container(
             color: kColorCanvas,
-            child: getBodyForDesktop(context),
+            child: DockedToolbarInset(
+              ffi: _ffi,
+              state: widget.toolbarState,
+              child: getBodyForDesktop(context),
+            ),
           ),
           Stack(
             children: [

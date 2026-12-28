@@ -171,6 +171,7 @@ const String kOptionRemoteMenubarEdge = "remote-menubar-edge";
 const String kOptionRemoteMenubarFraction = "remote-menubar-frac";
 const String kOptionAllowMultiEdgeToolbarDock =
     "allow-multi-edge-toolbar-dock";
+const String kOptionEnableClassicLayout = "enable-classic-layout";
 const String kOptionHideAbTagsPanel = "hideAbTagsPanel";
 const String kOptionAbTagsPanelWidth = "ab-tags-panel-width";
 const String kOptionAccessibleDevicesPanelWidth =

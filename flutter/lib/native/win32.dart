@@ -32,6 +32,33 @@ int getWheelScrollLines_() {
   return value;
 }
 
+/// Get entry [index] of the Windows accent palette as 0xRRGGBB, or null.
+/// The palette goes from light to dark, with the accent itself at 3.
+///
+/// [Note]
+/// Please use this function wrapped with `Platform.isWindows`.
+int? getAccentRgb_(int index) {
+  const rrfRtRegBinary = 0x00000008;
+  const paletteSize = 32;
+  final key = r'Software\Microsoft\Windows\CurrentVersion\Explorer\Accent'
+      .toNativeUtf16();
+  final name = 'AccentPalette'.toNativeUtf16();
+  final data = calloc<Uint8>(paletteSize);
+  final size = calloc<Uint32>()..value = paletteSize;
+  try {
+    final result = win32.RegGetValue(win32.HKEY_CURRENT_USER, key, name,
+        rrfRtRegBinary, nullptr, data, size);
+    if (result != 0 || size.value != paletteSize) return null;
+    final at = index * 4;
+    return data[at] << 16 | data[at + 1] << 8 | data[at + 2];
+  } finally {
+    calloc.free(key);
+    calloc.free(name);
+    calloc.free(data);
+    calloc.free(size);
+  }
+}
+
 /// Get Windows OS version pointer
 ///
 /// [Note]

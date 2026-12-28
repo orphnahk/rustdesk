@@ -2,6 +2,8 @@ import 'dart:ui' as ui;
 
 import 'package:bot_toast/bot_toast.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hbb/common/classic_icons.dart';
+import 'package:flutter_hbb/common/classic_theme.dart';
 import 'package:flutter_hbb/common/widgets/address_book.dart';
 import 'package:flutter_hbb/common/widgets/dialog.dart';
 import 'package:flutter_hbb/common/widgets/my_group.dart';
@@ -170,7 +172,11 @@ class _PeerTabPageState extends State<PeerTabPage>
                         decoration: (hover.value
                             ? (selected ? decoBorder : deco)
                             : (selected ? decoBorder : null)),
-                        child: Icon(model.tabIcon(t), color: color)
+                        child: (ClassicTheme.enabled &&
+                                    MediaQuery.of(context).size.width > 640
+                                ? _classicTabLabel(model.tabTooltip(t), color)
+                                : Icon(ClassicIcons.of(model.tabIcon(t)),
+                                    color: color))
                             .paddingSymmetric(horizontal: 4),
                       ).paddingSymmetric(horizontal: 4),
                       onTap: isOptionFixed(kOptionPeerTabIndex)
@@ -185,6 +191,9 @@ class _PeerTabPageState extends State<PeerTabPage>
                   )));
         }).toList());
   }
+
+  Widget _classicTabLabel(String label, Color color) => Center(
+      child: Text(label, style: TextStyle(fontSize: 14, color: color)));
 
   Widget _createPeersView() {
     final model = Provider.of<PeerTabModel>(context);

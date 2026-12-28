@@ -8,3 +8,8 @@ int getWindowsTargetBuildNumber_() {
 int getWheelScrollLines_() {
   return 3;
 }
+
+/// No use, for compilation only.
+int? getAccentRgb_(int index) {
+  return null;
+}

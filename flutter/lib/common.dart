@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_hbb/common/classic_theme.dart';
 import 'package:flutter_hbb/common/formatter/id_formatter.dart';
 import 'package:flutter_hbb/desktop/widgets/refresh_wrapper.dart';
 import 'package:flutter_hbb/desktop/widgets/tabbar_widget.dart';
@@ -2974,6 +2975,15 @@ int getWindowsWheelScrollLines() {
   return getWheelScrollLines_();
 }
 
+/// The accent color of Windows, in the shade it uses on [brightness], or null.
+///
+/// [Note]
+/// Please use this function wrapped with `Platform.isWindows`.
+Color? windowsAccentColor(Brightness brightness) {
+  final rgb = getAccentRgb_(brightness == Brightness.dark ? 1 : 4);
+  return rgb == null ? null : Color(0xFF000000 | rgb);
+}
+
 /// Whether GTK runs on an X server (X11 or XWayland) rather than on Wayland.
 ///
 /// [Note]
@@ -3118,6 +3128,7 @@ String getWindowNameWithId(String id, {WindowType? overrideType}) {
 }
 
 Future<void> updateSystemWindowTheme() async {
+  ClassicTheme.syncMica();
   // Set system window theme for macOS.
   final userPreference = MyTheme.getThemeModePreference();
   if (userPreference != ThemeMode.system) {
@@ -3355,7 +3366,7 @@ Widget buildErrorBanner(BuildContext context,
                     },
                     child: Text(
                       translate("Retry"),
-                      style: TextStyle(color: MyTheme.accent),
+                      style: TextStyle(color: ClassicTheme.accent),
                     )).marginSymmetric(horizontal: 5),
               FittedBox(
                 child: InkWell(
@@ -3754,7 +3765,9 @@ class ComboBox extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border.all(
           color: enabled
-              ? MyTheme.color(context).border2 ?? MyTheme.border
+              ? (ClassicTheme.enabled
+                  ? ClassicPalette.of(context).textTertiary
+                  : MyTheme.color(context).border2 ?? MyTheme.border)
               : MyTheme.border,
         ),
         borderRadius:

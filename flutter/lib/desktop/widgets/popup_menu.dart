@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:core';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_hbb/common/classic_theme.dart';
 import 'package:flutter/rendering.dart' show RenderListBody;
 import 'package:get/get.dart';
 
@@ -127,6 +128,7 @@ class MenuConfig {
   final double dividerHeight;
   final double? boxWidth;
   final Color commonColor;
+  Color get color => ClassicTheme.enabled ? ClassicTheme.accent : commonColor;
 
   const MenuConfig(
       {required this.commonColor,
@@ -275,7 +277,7 @@ class MenuEntryRadios<T> extends MenuEntryBase<T> {
                             icon: Icon(
                               Icons.check,
                               color: (opt.enabled ?? true.obs).isTrue
-                                  ? conf.commonColor
+                                  ? conf.color
                                   : Colors.grey,
                             ))
                         : const SizedBox.shrink()),
@@ -390,7 +392,7 @@ class MenuEntrySubRadios<T> extends MenuEntryBase<T> {
                                 onPressed: () {},
                                 icon: Icon(
                                   Icons.check,
-                                  color: conf.commonColor,
+                                  color: conf.color,
                                 ))
                             : const SizedBox.shrink())),
                   )),
@@ -434,7 +436,7 @@ class MenuEntrySubRadios<T> extends MenuEntryBase<T> {
             alignment: Alignment.centerRight,
             child: Icon(
               Icons.keyboard_arrow_right,
-              color: conf.commonColor,
+              color: conf.color,
             ),
           ))
         ]),

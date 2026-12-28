@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/common/classic_theme.dart';
 import 'package:flutter_hbb/common/widgets/audio_input.dart';
 import 'package:flutter_hbb/common/widgets/setting_widgets.dart';
 import 'package:flutter_hbb/consts.dart';
@@ -40,7 +41,10 @@ const double _kRadioLeftMargin = 10;
 const double _kListViewBottomMargin = 15;
 const double _kTitleFontSize = 20;
 const double _kContentFontSize = 15;
-const Color _accentColor = MyTheme.accent;
+Color get _accentColor => ClassicTheme.accent;
+Color? get _selectedTabColor => ClassicTheme.enabled ? null : _accentColor;
+ShapeBorder get _classicCardShape => RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(ClassicTheme.cardRadius));
 const String _kSettingPageControllerTag = 'settingPageController';
 const String _kSettingPageTabKeyTag = 'settingPageTabKey';
 
@@ -278,7 +282,9 @@ class _DesktopSettingPageState extends State<DesktopSettingPage>
   Widget build(BuildContext context) {
     super.build(context);
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.background,
+      backgroundColor: ClassicTheme.enabled
+          ? Colors.transparent
+          : Theme.of(context).colorScheme.background,
       body: _buildBlock(
         children: <Widget>[
           SizedBox(
@@ -293,7 +299,7 @@ class _DesktopSettingPageState extends State<DesktopSettingPage>
           const VerticalDivider(width: 1),
           Expanded(
             child: Container(
-              color: Theme.of(context).scaffoldBackgroundColor,
+              color: ClassicTheme.pageFill(context),
               child: PageView(
                 controller: controller,
                 physics: NeverScrollableScrollPhysics(),
@@ -310,8 +316,8 @@ class _DesktopSettingPageState extends State<DesktopSettingPage>
     final settingsText = Text(
       translate('Settings'),
       textAlign: TextAlign.left,
-      style: const TextStyle(
-        color: _accentColor,
+      style: TextStyle(
+        color: _selectedTabColor,
         fontSize: _kTitleFontSize,
         fontWeight: FontWeight.w400,
       ),
@@ -353,9 +359,54 @@ class _DesktopSettingPageState extends State<DesktopSettingPage>
     );
   }
 
+  Widget _classicListItem(_TabInfo tab, bool selected) {
+    final palette = ClassicPalette.of(context);
+    return Container(
+      width: _kTabWidth,
+      height: 36,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      margin: const EdgeInsets.only(bottom: 4),
+      child: Material(
+        color: selected ? palette.selection : Colors.transparent,
+        borderRadius: BorderRadius.circular(ClassicTheme.radius),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            if (!selected) {
+              final index = DesktopSettingPage.tabKeys.indexOf(tab.key);
+              if (index == -1) return;
+              controller.jumpToPage(index);
+            }
+            selectedTab.value = tab.key;
+          },
+          child: Row(children: [
+            Container(
+              width: 3,
+              height: 16,
+              decoration: BoxDecoration(
+                color: selected ? _accentColor : null,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            Icon(selected ? tab.selected : tab.unselected, size: 18)
+                .marginOnly(left: 9, right: 10),
+            Expanded(
+              child: Text(
+                translate(tab.label),
+                style: const TextStyle(fontSize: 14),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
   Widget _listItem({required _TabInfo tab}) {
     return Obx(() {
       bool selected = tab.key == selectedTab.value;
+      if (ClassicTheme.enabled) return _classicListItem(tab, selected);
       return SizedBox(
         width: _kTabWidth,
         height: _kTabHeight,
@@ -378,13 +429,13 @@ class _DesktopSettingPageState extends State<DesktopSettingPage>
             ),
             Icon(
               selected ? tab.selected : tab.unselected,
-              color: selected ? _accentColor : null,
+              color: selected ? _selectedTabColor : null,
               size: 20,
             ).marginOnly(left: 13, right: 10),
             Text(
               translate(tab.label),
               style: TextStyle(
-                  color: selected ? _accentColor : null,
+                  color: selected ? _selectedTabColor : null,
                   fontWeight: FontWeight.w400,
                   fontSize: _kContentFontSize),
             ),
@@ -499,6 +550,14 @@ class _GeneralState extends State<_General> {
           groupValue: current,
           label: 'Follow System',
           onChanged: isOptFixed ? null : onChanged),
+      if (isDesktop && !bind.isIncomingOnly())
+        _OptionCheckBox(
+          context,
+          'Classic layout',
+          kOptionEnableClassicLayout,
+          isServer: false,
+          update: (_) => reloadAllWindows(),
+        ),
     ]);
   }
 
@@ -2712,7 +2771,10 @@ class _AboutState extends State<_About> {
                     style: linkStyle,
                   ).marginSymmetric(vertical: 4.0)),
               Container(
-                decoration: const BoxDecoration(color: Color(0xFF2c8cff)),
+                decoration: BoxDecoration(
+                    color: ClassicTheme.enabled
+                        ? ClassicTheme.solid
+                        : const Color(0xFF2c8cff)),
                 padding:
                     const EdgeInsets.symmetric(vertical: 24, horizontal: 8),
                 child: SelectionArea(
@@ -2761,6 +2823,8 @@ Widget _Card(
         child: SizedBox(
           width: _kCardFixedWidth,
           child: Card(
+            elevation: ClassicTheme.enabled ? 0 : null,
+            shape: ClassicTheme.enabled ? _classicCardShape : null,
             child: Column(
               children: [
                 Row(
@@ -2769,8 +2833,10 @@ Widget _Card(
                         child: Text(
                       translate(title),
                       textAlign: TextAlign.start,
-                      style: const TextStyle(
-                        fontSize: _kTitleFontSize,
+                      style: TextStyle(
+                        fontSize: ClassicTheme.enabled ? 16 : _kTitleFontSize,
+                        fontWeight:
+                            ClassicTheme.enabled ? FontWeight.w600 : null,
                       ),
                     )),
                     ...?title_suffix

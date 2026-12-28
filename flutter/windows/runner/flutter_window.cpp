@@ -13,6 +13,7 @@
 #include <flutter/standard_method_codec.h>
 
 #include <windows.h>
+#include <dwmapi.h>
 
 #include <optional>
 #include <memory>
@@ -96,6 +97,62 @@ void RaiseWithoutActivating(HWND window) {
   }
 }
 
+// Draws the Mica Alt material behind the window, where Flutter paints nothing
+// or something translucent. Returns false before Windows 11 22H2.
+//
+// window_manager makes the window layered (setOpacity) and gives it a
+// transparent accent (setBackgroundColor). DWM draws black instead of the
+// material while either is there, and until the frame is extended anew.
+bool SetMicaAlt(HWND window, bool dark) {
+  constexpr DWORD kUseImmersiveDarkMode = 20;  // DWMWA_USE_IMMERSIVE_DARK_MODE
+  constexpr DWORD kSystemBackdropType = 38;    // DWMWA_SYSTEMBACKDROP_TYPE
+  const int tabbed_window = 4;                 // DWMSBT_TABBEDWINDOW
+  if (!window ||
+      FAILED(DwmSetWindowAttribute(window, kSystemBackdropType, &tabbed_window,
+                                   sizeof(tabbed_window)))) {
+    return false;
+  }
+  const BOOL dark_mode = dark;
+  DwmSetWindowAttribute(window, kUseImmersiveDarkMode, &dark_mode,
+                        sizeof(dark_mode));
+
+  const LONG_PTR ex_style = GetWindowLongPtr(window, GWL_EXSTYLE);
+  if (ex_style & WS_EX_LAYERED) {
+    SetWindowLongPtr(window, GWL_EXSTYLE, ex_style & ~WS_EX_LAYERED);
+  }
+
+  struct AccentPolicy {
+    int state;
+    int flags;
+    int color;
+    int animation;
+  };
+  struct CompositionData {
+    int attribute;
+    void* data;
+    ULONG size;
+  };
+  using SetCompositionAttribute = BOOL(WINAPI*)(HWND, CompositionData*);
+  const HMODULE user32 = GetModuleHandle(L"user32.dll");
+  const auto set_composition_attribute =
+      user32 ? reinterpret_cast<SetCompositionAttribute>(
+                   GetProcAddress(user32, "SetWindowCompositionAttribute"))
+             : nullptr;
+  if (set_composition_attribute) {
+    AccentPolicy disabled = {};
+    CompositionData data = {19 /* WCA_ACCENT_POLICY */, &disabled,
+                            sizeof(disabled)};
+    set_composition_attribute(window, &data);
+  }
+
+  const MARGINS none = {0, 0, 0, 0};
+  DwmExtendFrameIntoClientArea(window, &none);
+  // From the left only: with a top margin DWM also draws its own caption
+  // buttons, which show through under the ones of the tab bar.
+  const MARGINS margins = {16384, 0, 0, 0};
+  return SUCCEEDED(DwmExtendFrameIntoClientArea(window, &margins));
+}
+
 // Lets the Dart code of a main or sub window raise the window it runs in.
 void RegisterWindowChannel(flutter::FlutterViewController* controller) {
   flutter::MethodChannel<> channel(
@@ -109,6 +166,10 @@ void RegisterWindowChannel(flutter::FlutterViewController* controller) {
         if (call.method_name() == "raise") {
           RaiseWithoutActivating(GetAncestor(view, GA_ROOT));
           result->Success();
+        } else if (call.method_name() == "setMicaAlt") {
+          const auto* dark = std::get_if<bool>(call.arguments());
+          result->Success(flutter::EncodableValue(
+              SetMicaAlt(GetAncestor(view, GA_ROOT), dark && *dark)));
         } else {
           result->NotImplemented();
         }

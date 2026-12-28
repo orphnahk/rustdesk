@@ -9,6 +9,7 @@ import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_hbb/common/classic_theme.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_hbb/common/widgets/peers_view.dart';
 import 'package:flutter_hbb/consts.dart';
@@ -652,7 +653,10 @@ class FfiModel with ChangeNotifier {
                                         printerNames[index]
                                     ? (defaultOrSelectedGroupValue.value ==
                                             kValuePrinterIncomingJobSelected
-                                        ? MyTheme.button
+                                        ? ClassicTheme.enabled
+                                            ? ClassicTheme.accent
+                                                .withOpacity(0.35)
+                                            : MyTheme.button
                                         : MyTheme.button.withOpacity(0.5))
                                     : Theme.of(context).cardColor,
                                 borderRadius: BorderRadius.all(
@@ -2364,12 +2368,18 @@ class CanvasModel with ChangeNotifier {
   static double get bottomToEdge =>
       isDesktop ? windowBorderWidth + kDragToResizeAreaPadding.bottom : 0;
 
+  /// Height the docked session toolbar takes from the canvas in a window.
+  double windowedToolbarHeight = 0;
+  double get dockedToolbarHeight =>
+      stateGlobal.fullscreen.isTrue ? 0 : windowedToolbarHeight;
+
   Size getSize() {
     final mediaData = MediaQueryData.fromView(ui.window);
     final size = mediaData.size;
     // If minimized, w or h may be negative here.
     double w = size.width - leftToEdge - rightToEdge;
-    double h = size.height - topToEdge - bottomToEdge;
+    double h =
+        size.height - topToEdge - dockedToolbarHeight - bottomToEdge;
     if (isMobile) {
       // Account for horizontal safe area insets on both orientations.
       w = w - mediaData.padding.left - mediaData.padding.right;

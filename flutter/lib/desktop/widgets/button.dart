@@ -1,5 +1,6 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hbb/common/classic_theme.dart';
 import 'package:get/get.dart';
 
 import '../../common.dart';
@@ -53,18 +54,18 @@ class _ButtonState extends State<Button> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: pressed.value
-                      ? MyTheme.accent
+                      ? ClassicTheme.accent
                       : (widget.isOutline
                           ? Colors.transparent
-                          : MyTheme.button),
+                          : ClassicTheme.button),
                   border: Border.all(
                     color: pressed.value
-                        ? MyTheme.accent
+                        ? ClassicTheme.accent
                         : hover.value
                             ? MyTheme.hoverBorder
                             : (widget.isOutline
                                 ? widget.borderColor ?? MyTheme.border
-                                : MyTheme.button),
+                                : ClassicTheme.button),
                   ),
                   borderRadius: BorderRadius.circular(widget.radius ?? 5),
                 ),
@@ -77,7 +78,7 @@ class _ButtonState extends State<Button> {
                       color: widget.isOutline
                           ? widget.textColor ??
                               Theme.of(context).textTheme.titleLarge?.color
-                          : Colors.white),
+                          : ClassicTheme.buttonText),
                 ).marginSymmetric(horizontal: 12),
               )),
         ));
@@ -132,16 +133,16 @@ class _FixedWidthButtonState extends State<FixedWidthButton> {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: pressed.value
-                  ? MyTheme.accent
-                  : (widget.isOutline ? Colors.transparent : MyTheme.button),
+                  ? ClassicTheme.accent
+                  : (widget.isOutline ? Colors.transparent : ClassicTheme.button),
               border: Border.all(
                 color: pressed.value
-                    ? MyTheme.accent
+                    ? ClassicTheme.accent
                     : hover.value
                         ? MyTheme.hoverBorder
                         : (widget.isOutline
                             ? widget.borderColor ?? MyTheme.border
-                            : MyTheme.button),
+                            : ClassicTheme.button),
               ),
               borderRadius: BorderRadius.circular(widget.radius ?? 5),
             ),
@@ -160,7 +161,7 @@ class _FixedWidthButtonState extends State<FixedWidthButton> {
                         color: widget.isOutline
                             ? widget.textColor ??
                                 Theme.of(context).textTheme.titleLarge?.color
-                            : Colors.white),
+                            : ClassicTheme.buttonText),
                   ).marginSymmetric(horizontal: 12),
                 ),
               ],

@@ -41,6 +41,7 @@ class CanvasCoords {
   double scrollY = 0;
   ScrollStyle scrollStyle = ScrollStyle.scrollauto;
   Size size = Size.zero;
+  double toolbarHeight = 0;
 
   CanvasCoords();
 
@@ -55,7 +56,8 @@ class CanvasCoords {
       'size': {
         'w': size.width,
         'h': size.height,
-      }
+      },
+      'toolbarHeight': toolbarHeight,
     };
   }
 
@@ -69,6 +71,7 @@ class CanvasCoords {
     model.scrollStyle =
         ScrollStyle.fromJson(json['scrollStyle'], ScrollStyle.scrollauto);
     model.size = Size(json['size']['w'], json['size']['h']);
+    model.toolbarHeight = json['toolbarHeight'] ?? 0.0;
     return model;
   }
 
@@ -81,6 +84,7 @@ class CanvasCoords {
     coords.scrollY = model.scrollY;
     coords.scrollStyle = model.scrollStyle;
     coords.size = model.size;
+    coords.toolbarHeight = model.dockedToolbarHeight;
     return coords;
   }
 }
@@ -2426,7 +2430,7 @@ class InputModel {
       }
     }
 
-    y -= CanvasModel.topToEdge;
+    y -= CanvasModel.topToEdge + canvas.toolbarHeight;
     x -= CanvasModel.leftToEdge;
     if (isMove) {
       final canvasModel = parent.target!.canvasModel;

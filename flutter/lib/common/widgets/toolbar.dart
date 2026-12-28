@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/common/classic_theme.dart';
 import 'package:flutter_hbb/common/shared_state.dart';
 import 'package:flutter_hbb/common/widgets/dialog.dart';
 import 'package:flutter_hbb/common/widgets/login.dart';
@@ -748,7 +749,7 @@ List<TTextMenu> toolbarControls(BuildContext context, String id, FFI ffi) {
                   ffi.recordingModel.start
                       ? Icons.pause_circle_filled
                       : Icons.videocam_outlined,
-                  color: MyTheme.accent),
+                  color: ClassicTheme.accent),
             )
           ],
         ),

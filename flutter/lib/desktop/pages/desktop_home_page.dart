@@ -6,12 +6,14 @@ import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/common/classic_theme.dart';
 import 'package:flutter_hbb/common/widgets/animated_rotation_widget.dart';
 import 'package:flutter_hbb/common/widgets/custom_password.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/pages/connection_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
+import 'package:flutter_hbb/desktop/widgets/classic_desk_panel.dart';
 import 'package:flutter_hbb/desktop/widgets/update_progress.dart';
 import 'package:flutter_hbb/mcp/mcp_manager.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
@@ -59,6 +61,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    if (ClassicTheme.enabled) return _buildClassic(context);
     final isIncomingOnly = bind.isIncomingOnly();
     return _buildBlock(
         child: Row(
@@ -68,6 +71,19 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         if (!isIncomingOnly) const VerticalDivider(width: 1),
         if (!isIncomingOnly) Expanded(child: buildRightPane(context)),
       ],
+    ));
+  }
+
+  Widget _buildClassic(BuildContext context) {
+    return _buildBlock(
+        child: Container(
+      color: ClassicTheme.pageFill(context),
+      child: ConnectionPage(
+        classicNotice: Column(children: [
+          if (!bind.isOutgoingOnly()) buildPresetPasswordWarning(),
+          Obx(() => buildHelpCards(stateGlobal.updateUrl.value)),
+        ]),
+      ),
     ));
   }
 
@@ -619,6 +635,18 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       }
     }
 
+    if (ClassicTheme.enabled) {
+      return ClassicNotice(
+        title: title,
+        content: content,
+        btnText: btnText,
+        onPressed: onPressed,
+        help: help,
+        onHelp: link == null ? null : () => launchUrl(Uri.parse(link)),
+        onClose: closeButton == true ? closeCard : null,
+      );
+    }
+
     return Stack(
       children: [
         Container(
@@ -990,7 +1018,7 @@ void setPasswordDialog({VoidCallback? notEmptyCallback}) async {
       title: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.key, color: MyTheme.accent),
+          Icon(Icons.key, color: ClassicTheme.accent),
           Text(translate("Set Password")).paddingOnly(left: 10),
         ],
       ),
