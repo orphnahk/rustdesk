@@ -653,7 +653,7 @@ class _DesktopTabState extends State<DesktopTab>
                       child: Row(children: [
                         Offstage(
                           offstage: !showLogo,
-                          child: ClassicTheme.enabled && !bind.isCustomClient()
+                          child: ClassicTheme.enabled
                               ? ShaderMask(
                                   blendMode: BlendMode.srcIn,
                                   shaderCallback:
@@ -663,9 +663,9 @@ class _DesktopTabState extends State<DesktopTab>
                         ),
                         Offstage(
                             offstage: !showTitle,
-                            child: const Text(
-                              "RustDesk",
-                              style: TextStyle(fontSize: 13),
+                            child: Text(
+                              appName,
+                              style: const TextStyle(fontSize: 13),
                             ).marginOnly(left: 2))
                       ]).marginOnly(
                         left: 5,

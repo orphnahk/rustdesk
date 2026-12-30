@@ -2534,7 +2534,17 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+/// Name of this build. A custom client config can still replace it. The Linux packages install
+/// their service and desktop files as `rustdesk`, so the name stays unchanged there.
+pub fn set_default_app_name() {
+    #[cfg(not(target_os = "linux"))]
+    {
+        *config::APP_NAME.write().unwrap() = "RemoteDesk".to_owned();
+    }
+}
+
 pub fn load_custom_client() {
+    set_default_app_name();
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());

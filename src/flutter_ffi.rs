@@ -3347,6 +3347,7 @@ pub mod server_side {
         log::debug!("startServer from jvm");
         // Started at boot, the service runs without the Flutter side and its `initialize`.
         crate::common::init_sodium();
+        crate::common::set_default_app_name();
         let mut env = env;
         if let Ok(app_dir) = env.get_string(&app_dir) {
             *config::APP_DIR.write().unwrap() = app_dir.into();
